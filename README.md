@@ -25,6 +25,10 @@ On Windows use `py -3.12` in place of `python3`. See [TESTS.md](TESTS.md) for th
 
 The module records state; it does not execute jobs or send messages. Cooperating processes must use a trusted, local database directory and a single trusted coordinator must control results and acknowledgement. Do not put SQLite on a network share or sync its live database file. Keep backups; do not recreate a lost ledger as an automatic retry strategy. This is not a distributed queue, standalone authentication layer, or exactly-once guarantee for external side effects. Stored result bytes are not encrypted; use only synthetic inputs in reports and examples.
 
+## Field validation
+
+See the [three-node and interrupted-link validation report](docs/field-validation.md) for isolated, maintainer-run observations. The public demo remains fully offline; the lab harness is not part of this repository.
+
 ## Maintenance and community
 
 See [ROADMAP.md](ROADMAP.md). Useful contributions include a small synthetic reproduction, portability results or a test for a documented recovery edge. Never include real job inputs, credentials or private logs in an issue.
