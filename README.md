@@ -1,5 +1,7 @@
 # Sansan Open Agent
 
+[![Python tests](https://github.com/snowaoxue/sansan-open-agent/actions/workflows/python-tests.yml/badge.svg?branch=main)](https://github.com/snowaoxue/sansan-open-agent/actions/workflows/python-tests.yml)
+
 An offline Python/SQLite reference for making local jobs safe to retry. It is for developers who need to tell “I lost the receipt” apart from “the work never ran,” without requiring a broker, cloud account, or model.
 
 ## Quick start
