@@ -36,6 +36,8 @@ phase = sys.argv[1]
 role = {"dispatch":"coordinator","work":"worker","verify":"coordinator","observe":"observer"}[phase]
 profile_bytes = PROFILE.read_bytes()
 profile = json.loads(profile_bytes)
+# Compare the canonical fixture across platforms, not checkout line endings.
+profile_digest = digest(canonical(profile))
 node = profile["nodes"][role]
 need(os.environ["RUNNER_ARCH"].lower() == node["arch"], "architecture mismatch")
 expected_os = {"macOS":"macOS","Windows":"Windows","Linux":"Linux"}[node["system"]]
@@ -47,7 +49,7 @@ out = ROOT / "smoke-out"
 out.mkdir(exist_ok=True)
 if phase == "dispatch":
     need("dispatch" in node["role"], "coordinator role")
-    raw = canonical({"id":"synthetic-profile-01","input":"example payload","profile_sha256":digest(profile_bytes)})
+    raw = canonical({"id":"synthetic-profile-01","input":"example payload","profile_sha256":profile_digest})
     (out / "job.json").write_bytes(raw)
     emit_output("job_sha256", digest(raw))
     print("PASS Linux coordinator dispatched one synthetic artifact using the profile")
@@ -56,7 +58,8 @@ elif phase == "work":
     from cryptography.hazmat.primitives.asymmetric import padding, rsa
     raw = load_artifact(ROOT / "job-in" / "job.json", os.environ["JOB_SHA256"])
     job = json.loads(raw)
-    need("claim-approved-job" in node["role"] and job["profile_sha256"] == digest(profile_bytes), "profile mismatch")
+    need("claim-approved-job" in node["role"], "worker role mismatch")
+    need(job["profile_sha256"] == profile_digest, "canonical profile digest mismatch")
     with TemporaryDirectory() as td:
         db = Path(td) / "ledger.sqlite"
         initialize(db)
