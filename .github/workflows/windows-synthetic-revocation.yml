@@ -5,14 +5,17 @@ on:
 permissions:
   contents: read
 jobs:
-  revocation:
+  synthetic:
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Install pinned test dependency
-        run: python -m pip install --only-binary=:all: cryptography==46.0.3
-      - name: Run isolated revocation fixture
-        run: python tests/synthetic-revocation/Q7-Claim-v1/offline.py
+      - name: Run isolated revocation test
+        shell: powershell
+        run: |
+          python -m pip install --only-binary=:all: cryptography==46.0.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/synthetic-revocation/Q7-Claim-v1/offline.py
+          exit $LASTEXITCODE
