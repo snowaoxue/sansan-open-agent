@@ -1,4 +1,5 @@
 import concurrent.futures
+from contextlib import closing
 import multiprocessing
 import os
 import sqlite3
@@ -98,7 +99,7 @@ class Tests(unittest.TestCase):
 
     def test_invalid_persisted_state_fails_closed(self):
         self.ledger.enqueue("a", PAYLOAD)
-        with sqlite3.connect(self.path) as cx:
+        with closing(sqlite3.connect(self.path)) as cx, cx:
             cx.execute("PRAGMA ignore_check_constraints=ON")
             cx.execute("UPDATE jobs SET state='unexpected' WHERE id='a'")
         with self.assertRaises(LedgerError):
@@ -109,16 +110,16 @@ class Tests(unittest.TestCase):
     def test_unrelated_ledger_and_idempotent_setup(self):
         initialize(self.path)
         blank = self.path.with_name("unrelated.sqlite")
-        with sqlite3.connect(blank) as cx:
+        with closing(sqlite3.connect(blank)) as cx, cx:
             cx.execute("CREATE TABLE unrelated (example TEXT)")
         with self.assertRaises(LedgerError):
             initialize(blank)
-        with sqlite3.connect(blank) as cx:
+        with closing(sqlite3.connect(blank)) as cx, cx:
             self.assertEqual(cx.execute("SELECT name FROM sqlite_schema").fetchall(), [("unrelated",)])
 
     def test_busy_storage_fails_closed(self):
         self.ledger.enqueue("a", PAYLOAD)
-        with sqlite3.connect(self.path) as cx:
+        with closing(sqlite3.connect(self.path)) as cx, cx:
             cx.execute("BEGIN IMMEDIATE")
             with self.assertRaises(LedgerError):
                 self.ledger.claim("a", PAYLOAD)
