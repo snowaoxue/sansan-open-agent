@@ -1,15 +1,15 @@
-name: Three-role profile handoff
+name: Three-role handoff (Linux coordinator)
 on:
   push:
-    branches: [test/three-role-profile-handoff]
+    branches: [test/three-role-profile-linux-coordinator]
 permissions:
   contents: read
 jobs:
   dispatch:
-    runs-on: macos-15-intel
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
-      PROFILE_RUNNER: macos-15-intel
+      PROFILE_RUNNER: ubuntu-24.04
     outputs:
       job_sha256: ${{ steps.fixture.outputs.job_sha256 }}
     steps:
@@ -53,11 +53,11 @@ jobs:
           if-no-files-found: error
           retention-days: 1
   verify:
-    runs-on: macos-15-intel
+    runs-on: ubuntu-24.04
     needs: [dispatch, work]
     timeout-minutes: 5
     env:
-      PROFILE_RUNNER: macos-15-intel
+      PROFILE_RUNNER: ubuntu-24.04
       JOB_SHA256: ${{ needs.dispatch.outputs.job_sha256 }}
       PUB_SHA256: ${{ needs.work.outputs.pub_sha256 }}
     outputs:
@@ -70,7 +70,7 @@ jobs:
         with:
           name: synthetic-receipt
           path: receipt-in
-      - name: Prepare isolated Mac dependency
+      - name: Prepare isolated Linux dependency
         run: |
           python3 -m venv .smoke-venv
           .smoke-venv/bin/python -m pip install '--only-binary=:all:' 'cryptography==46.0.3'

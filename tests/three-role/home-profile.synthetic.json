@@ -1,9 +1,9 @@
 {
   "schema": "synthetic-environment-profile/v1",
-  "purpose": "Portable test input modeled on household roles; not a deployed configuration or acceptance result.",
+  "purpose": "Linux coordinator stand-in for the three-role synthetic handoff; does not validate Intel macOS or any household deployment.",
   "nodes": {
     "coordinator": {
-      "system": "macOS",
+      "system": "Linux",
       "arch": "x64",
       "host": "coordinator.test",
       "role": [
@@ -11,7 +11,7 @@
         "revoke",
         "verify-receipt"
       ],
-      "runner": "macos-15-intel"
+      "runner": "ubuntu-24.04"
     },
     "worker": {
       "system": "Windows",
@@ -56,13 +56,14 @@
   },
   "scope": {
     "hosted_runner_images_approximate": true,
-    "tests_not_yet_reading_this_profile": true,
+    "tests_not_yet_reading_this_profile": false,
     "not_proven_by_profile": [
       "real-local-network",
       "unattended-boot",
       "offline-independence",
       "observer-permissions",
-      "end-to-end-handoff"
+      "end-to-end-handoff",
+      "intel-macos-compatibility"
     ]
   }
 }

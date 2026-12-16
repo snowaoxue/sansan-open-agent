@@ -50,7 +50,7 @@ if phase == "dispatch":
     raw = canonical({"id":"synthetic-profile-01","input":"example payload","profile_sha256":digest(profile_bytes)})
     (out / "job.json").write_bytes(raw)
     emit_output("job_sha256", digest(raw))
-    print("PASS Intel Mac dispatched one synthetic artifact using the profile")
+    print("PASS Linux coordinator dispatched one synthetic artifact using the profile")
 elif phase == "work":
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import padding, rsa
@@ -72,7 +72,7 @@ elif phase == "work":
     (out / "receipt.sig").write_bytes(sig)
     (out / "public.der").write_bytes(pub)
     emit_output("pub_sha256", digest(pub))
-    print("PASS Windows consumed the Mac artifact, recorded one claim, and signed one receipt")
+    print("PASS Windows consumed the Linux coordinator artifact, recorded one claim, and signed one receipt")
 elif phase == "verify":
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import padding
@@ -83,7 +83,7 @@ elif phase == "verify":
     need(json.loads(receipt) == {"id":"synthetic-profile-01","job_sha256":os.environ["JOB_SHA256"],"status":"done"}, "receipt binding")
     (out / "status.json").write_bytes(receipt)
     emit_output("status_sha256", digest(receipt))
-    print("PASS Intel Mac independently verified and bound the Windows receipt")
+    print("PASS Linux coordinator independently verified and bound the Windows receipt")
 else:
     need(not node["can_dispatch"] and not node["can_control_worker"], "observer role in profile")
     need(set(node["role"]) == {"read-status", "read-receipt"}, "read-only profile role")
