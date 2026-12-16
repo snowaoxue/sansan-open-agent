@@ -41,7 +41,9 @@ jobs:
         with:
           name: synthetic-dispatch
           path: job-in
-      - run: python -m pip install --only-binary=:all: cryptography==46.0.3
+      - name: Install Windows fixture dependency
+        run: |
+          python -m pip install '--only-binary=:all:' 'cryptography==46.0.3'
       - id: fixture
         run: python tests/three-role/profile_handoff.py work
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -68,9 +70,12 @@ jobs:
         with:
           name: synthetic-receipt
           path: receipt-in
-      - run: python3 -m pip install --only-binary=:all: cryptography==46.0.3
+      - name: Prepare isolated Mac dependency
+        run: |
+          python3 -m venv .smoke-venv
+          .smoke-venv/bin/python -m pip install '--only-binary=:all:' 'cryptography==46.0.3'
       - id: fixture
-        run: python3 tests/three-role/profile_handoff.py verify
+        run: .smoke-venv/bin/python tests/three-role/profile_handoff.py verify
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: synthetic-status
