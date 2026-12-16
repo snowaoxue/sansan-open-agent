@@ -1,0 +1,16 @@
+name: Windows synthetic smoke
+on:
+  push:
+    branches: [test/windows-synthetic-smoke]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run public synthetic ledger tests
+        run: python -m unittest -v
