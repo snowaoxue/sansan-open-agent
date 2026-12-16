@@ -1,0 +1,68 @@
+{
+  "schema": "synthetic-environment-profile/v1",
+  "purpose": "Portable test input modeled on household roles; not a deployed configuration or acceptance result.",
+  "nodes": {
+    "coordinator": {
+      "system": "macOS",
+      "arch": "x64",
+      "host": "coordinator.test",
+      "role": [
+        "dispatch",
+        "revoke",
+        "verify-receipt"
+      ],
+      "runner": "macos-15-intel"
+    },
+    "worker": {
+      "system": "Windows",
+      "arch": "x64",
+      "host": "worker.test",
+      "role": [
+        "claim-approved-job",
+        "sign-receipt"
+      ],
+      "runner": "windows-latest",
+      "required_when_deployed": [
+        "unattended-startup",
+        "continue-preapproved-offline-jobs-only"
+      ]
+    },
+    "observer": {
+      "system": "Linux",
+      "arch": "arm64",
+      "host": "observer.test",
+      "role": [
+        "read-status",
+        "read-receipt"
+      ],
+      "can_dispatch": false,
+      "can_control_worker": false,
+      "runner": "ubuntu-24.04-arm"
+    }
+  },
+  "transport": {
+    "modeled_local_only": true,
+    "coordinator_sync_reference": {
+      "globalAnnounceEnabled": false,
+      "localAnnounceEnabled": false,
+      "relaysEnabled": false,
+      "natEnabled": false
+    }
+  },
+  "fixtures": {
+    "jobs": "synthetic-only",
+    "signing_keys": "temporary-fixture-keys-only",
+    "no_real_network_endpoints": true
+  },
+  "scope": {
+    "hosted_runner_images_approximate": true,
+    "tests_not_yet_reading_this_profile": true,
+    "not_proven_by_profile": [
+      "real-local-network",
+      "unattended-boot",
+      "offline-independence",
+      "observer-permissions",
+      "end-to-end-handoff"
+    ]
+  }
+}
