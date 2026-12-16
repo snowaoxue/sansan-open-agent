@@ -1,0 +1,95 @@
+name: Three-role profile handoff
+on:
+  push:
+    branches: [test/three-role-profile-handoff]
+permissions:
+  contents: read
+jobs:
+  dispatch:
+    runs-on: macos-15-intel
+    timeout-minutes: 5
+    env:
+      PROFILE_RUNNER: macos-15-intel
+    outputs:
+      job_sha256: ${{ steps.fixture.outputs.job_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: fixture
+        run: python3 tests/three-role/profile_handoff.py dispatch
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-dispatch
+          path: smoke-out/job.json
+          if-no-files-found: error
+          retention-days: 1
+  work:
+    runs-on: windows-latest
+    needs: dispatch
+    timeout-minutes: 5
+    env:
+      PROFILE_RUNNER: windows-latest
+      JOB_SHA256: ${{ needs.dispatch.outputs.job_sha256 }}
+    outputs:
+      pub_sha256: ${{ steps.fixture.outputs.pub_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: synthetic-dispatch
+          path: job-in
+      - run: python -m pip install --only-binary=:all: cryptography==46.0.3
+      - id: fixture
+        run: python tests/three-role/profile_handoff.py work
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-receipt
+          path: smoke-out/*
+          if-no-files-found: error
+          retention-days: 1
+  verify:
+    runs-on: macos-15-intel
+    needs: [dispatch, work]
+    timeout-minutes: 5
+    env:
+      PROFILE_RUNNER: macos-15-intel
+      JOB_SHA256: ${{ needs.dispatch.outputs.job_sha256 }}
+      PUB_SHA256: ${{ needs.work.outputs.pub_sha256 }}
+    outputs:
+      status_sha256: ${{ steps.fixture.outputs.status_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: synthetic-receipt
+          path: receipt-in
+      - run: python3 -m pip install --only-binary=:all: cryptography==46.0.3
+      - id: fixture
+        run: python3 tests/three-role/profile_handoff.py verify
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-status
+          path: smoke-out/status.json
+          if-no-files-found: error
+          retention-days: 1
+  observe:
+    runs-on: ubuntu-24.04-arm
+    needs: verify
+    timeout-minutes: 5
+    env:
+      PROFILE_RUNNER: ubuntu-24.04-arm
+      STATUS_SHA256: ${{ needs.verify.outputs.status_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: synthetic-status
+          path: status-in
+      - run: python3 tests/three-role/profile_handoff.py observe
