@@ -1,0 +1,70 @@
+name: Three-role environment smoke
+on:
+  push:
+    branches: [test/three-role-environments]
+permissions:
+  contents: read
+jobs:
+  windows-worker:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Windows x64 and temporary signing support
+        shell: powershell
+        run: |
+          if ($env:RUNNER_OS -ne 'Windows' -or $env:RUNNER_ARCH -ne 'X64') { throw 'Wrong worker environment' }
+          $key = [Security.Cryptography.RSACng]::new(2048)
+          try {
+            $data = [Text.Encoding]::UTF8.GetBytes('synthetic-environment-probe')
+            $alg = [Security.Cryptography.HashAlgorithmName]::SHA256
+            $pad = [Security.Cryptography.RSASignaturePadding]::Pkcs1
+            $sig = $key.SignData($data, $alg, $pad)
+            if (!$key.VerifyData($data, $sig, $alg, $pad)) { throw 'Synthetic signature failed' }
+          } finally { $key.Dispose() }
+          Write-Output 'PASS Windows x64 temporary signing environment'
+  intel-mac-coordinator:
+    runs-on: macos-15-intel
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check Intel macOS and initialize the existing authority
+        shell: bash
+        run: |
+          test "$RUNNER_OS" = macOS
+          test "$RUNNER_ARCH" = X64
+          python3 - <<'PY'
+          from pathlib import Path
+          import sqlite3, sys, tempfile
+          from contextlib import closing
+          root = Path("tests/synthetic-revocation").resolve()
+          sys.path[:0] = [str(root / p) for p in ("Q7-Claim-v1", "Q7-Dispatch-Wiring-v1")]
+          from authority import initialize_empty
+          with tempfile.TemporaryDirectory() as td:
+              db = Path(td) / "authority.db"
+              initialize_empty(db)
+              with closing(sqlite3.connect(db.as_uri() + "?mode=ro", uri=True)) as cx:
+                  assert cx.execute("SELECT count(*) FROM tickets").fetchone() == (0,)
+          print("PASS Intel macOS authority startup")
+          PY
+  arm-linux-observer:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - name: Check ARM Linux runtime and synthetic status parsing
+        shell: bash
+        run: |
+          test "$RUNNER_OS" = Linux
+          test "$RUNNER_ARCH" = ARM64
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import tempfile
+          with tempfile.TemporaryDirectory() as td:
+              path = Path(td) / "synthetic-status.json"
+              path.write_text('{"job_id":"synthetic-01","status":"done"}', encoding="utf-8")
+              with path.open("r", encoding="utf-8") as stream:
+                  assert json.load(stream) == {"job_id":"synthetic-01","status":"done"}
+          print("PASS ARM Linux status-format probe; observer permissions not tested")
+          PY
