@@ -31,6 +31,8 @@ The module records state; it does not execute jobs or send messages. Cooperating
 
 See the [three-node and interrupted-link validation report](docs/field-validation.md) for isolated, maintainer-run observations. The public demo remains fully offline; the lab harness is not part of this repository.
 
+See also the [Sansan bilingual learning pilot / 三三双语学习试点](docs/bilingual-learning-pilot.md) for a separate field note on classical Chinese study, correction, and bilingual narration. It is not a feature of this public reference implementation.
+
 ## Maintenance and community
 
 See [ROADMAP.md](ROADMAP.md). Useful contributions include a small synthetic reproduction, portability results or a test for a documented recovery edge. Never include real job inputs, credentials or private logs in an issue.
